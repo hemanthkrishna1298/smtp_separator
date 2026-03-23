@@ -1,15 +1,14 @@
 """
-Migration script to consolidate Email Accounts.
+Migration script: Add SendGrid outgoing to existing Gmail Email Accounts.
 
-Deletes the 33 Sendgrid-only accounts and updates the 33 Gmail accounts
-to also handle outgoing via SendGrid using the separate SMTP credentials
+The 33 Sendgrid-only accounts have already been deleted via the UI.
+This script updates the remaining 33 Gmail (incoming-only) accounts to
+also handle outgoing via SendGrid using the separate SMTP credentials
 feature from the smtp_separator app.
 
-Run this inside the Docker container via bench console:
-    docker compose exec backend bench --site erp.acplgroupindia.com console
-
-Then paste this script, OR run it as:
-    docker compose exec backend bench --site erp.acplgroupindia.com execute smtp_separator.migrate_email_accounts.run
+Run via:
+    docker compose -f frappe-compose.yml exec backend \
+      bench --site erp.acplgroupindia.com execute smtp_separator.migrate_email_accounts.run
 
 IMPORTANT: Before running, set your SendGrid API key below.
 """
@@ -32,28 +31,14 @@ def run():
         print("ERROR: Set SENDGRID_API_KEY before running this script!")
         return
 
-    # Step 1: Find all Sendgrid-only (outgoing-only) accounts to delete
-    sendgrid_accounts = frappe.get_all(
-        "Email Account",
-        filters={"enable_outgoing": 1, "enable_incoming": 0, "smtp_server": "smtp.sendgrid.net"},
-        pluck="name",
-    )
-
-    print(f"\n=== Step 1: Deleting {len(sendgrid_accounts)} Sendgrid-only accounts ===")
-    for name in sendgrid_accounts:
-        print(f"  Deleting: {name}")
-        frappe.delete_doc("Email Account", name, force=True)
-    frappe.db.commit()
-    print("  Done.\n")
-
-    # Step 2: Update remaining Gmail/incoming accounts to add outgoing via SendGrid
+    # Find all incoming-only accounts to update
     gmail_accounts = frappe.get_all(
         "Email Account",
         filters={"enable_incoming": 1},
-        fields=["name", "email_id", "smtp_server"],
+        fields=["name", "email_id"],
     )
 
-    print(f"=== Step 2: Updating {len(gmail_accounts)} incoming accounts with SendGrid outgoing ===")
+    print(f"\n=== Updating {len(gmail_accounts)} accounts with SendGrid outgoing ===")
     for account in gmail_accounts:
         doc = frappe.get_doc("Email Account", account.name)
 
@@ -71,9 +56,6 @@ def run():
         doc.smtp_login = "apikey"
         doc.smtp_password = SENDGRID_API_KEY
 
-        # Clear the "awaiting_password" flag if IMAP password is already set
-        # (users will still need to set their Gmail App Passwords individually)
-
         doc.flags.ignore_permissions = True
         doc.flags.ignore_mandatory = True
         doc.save()
@@ -82,7 +64,6 @@ def run():
 
     frappe.db.commit()
     print(f"\n=== Migration complete! ===")
-    print(f"  Deleted: {len(sendgrid_accounts)} Sendgrid-only accounts")
     print(f"  Updated: {len(gmail_accounts)} accounts with SendGrid outgoing")
     print(f"\n  NEXT STEPS:")
     print(f"  1. Each user needs to set their Gmail App Password via the Email Account form")
