@@ -15,22 +15,9 @@ SendGrid SMTP for outgoing, each with their own credentials.
 
 ---
 
-## Step 1: Push the App to GitHub
+## Step 1: App is on GitHub
 
-Create a new GitHub repository (public or private):
-
-```bash
-cd smtp_separator
-git init
-git add .
-git commit -m "Initial commit: smtp_separator app"
-git branch -M main
-git remote add origin https://github.com/<your-org>/smtp_separator.git
-git push -u origin main
-```
-
-If using a **private repo**, create a GitHub Personal Access Token (PAT) with
-`repo` scope and note it down. You'll need it for the Docker build.
+The app is already pushed to: https://github.com/hemanthkrishna1298/smtp_separator
 
 ---
 
@@ -49,7 +36,6 @@ On the droplet, create the apps.json file that tells Docker which apps to instal
 ```bash
 cd /path/to/frappe_docker   # wherever your docker-compose setup lives
 
-# For a PUBLIC repo:
 cat > apps.json <<'EOF'
 [
   {
@@ -57,22 +43,8 @@ cat > apps.json <<'EOF'
     "branch": "version-15"
   },
   {
-    "url": "https://github.com/<your-org>/smtp_separator",
-    "branch": "main"
-  }
-]
-EOF
-
-# For a PRIVATE repo (replace ghp_XXXX with your PAT):
-cat > apps.json <<'EOF'
-[
-  {
-    "url": "https://github.com/frappe/erpnext",
-    "branch": "version-15"
-  },
-  {
-    "url": "https://<your-github-pat>@github.com/<your-org>/smtp_separator",
-    "branch": "main"
+    "url": "https://github.com/hemanthkrishna1298/smtp_separator",
+    "branch": "master"
   }
 ]
 EOF
