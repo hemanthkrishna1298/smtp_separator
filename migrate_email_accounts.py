@@ -21,7 +21,7 @@ import frappe
 # ──────────────────────────────────────────────
 SENDGRID_API_KEY = ""  # <-- Paste your SendGrid API key here (e.g. "SG.xxxx...")
 SMTP_SERVER = "smtp.sendgrid.net"
-SMTP_PORT = 587
+SMTP_PORT = 2525
 USE_TLS = 1
 # ──────────────────────────────────────────────
 
