@@ -1,7 +1,7 @@
 [
   {
     "url": "https://github.com/frappe/erpnext",
-    "branch": "version-15"
+    "branch": "v15.90.1"
   },
   {
     "url": "https://github.com/hemanthkrishna1298/smtp_separator",
